@@ -1,0 +1,22 @@
+<hazelcast xmlns="http://www.hazelcast.com/schema/config"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://www.hazelcast.com/schema/config
+           http://www.hazelcast.com/schema/config/hazelcast-config-5.5.xsd">
+
+    <cluster-name>dev</cluster-name>
+
+    <jet enabled="true" resource-upload-enabled="true" />
+    <user-code-namespaces enabled="true">
+        <namespace name="pipeline_helpers">
+            <!-- code will be uploaded by client -->
+        </namespace>
+    </user-code-namespaces>
+
+    <map name="demo-map">
+        <event-journal enabled="true">
+            <capacity>10000</capacity>
+            <time-to-live-seconds>0</time-to-live-seconds>
+        </event-journal>
+        <user-code-namespace>pipeline-helpers</user-code-namespace>
+    </map>
+</hazelcast>
