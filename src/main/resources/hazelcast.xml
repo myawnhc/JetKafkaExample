@@ -7,7 +7,7 @@
 
     <jet enabled="true" resource-upload-enabled="true" />
     <user-code-namespaces enabled="true">
-        <namespace name="pipeline_helpers">
+        <namespace name="default">
             <!-- code will be uploaded by client -->
         </namespace>
     </user-code-namespaces>
@@ -17,6 +17,8 @@
             <capacity>10000</capacity>
             <time-to-live-seconds>0</time-to-live-seconds>
         </event-journal>
-        <user-code-namespace>pipeline-helpers</user-code-namespace>
+        <!-- no need to explicitly associate default namespace
+        <user-code-namespace>default</user-code-namespace>
+        -->
     </map>
 </hazelcast>

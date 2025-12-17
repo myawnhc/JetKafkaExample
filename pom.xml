@@ -12,7 +12,7 @@
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <hazelcast.version>5.5.8</hazelcast.version>
+        <hazelcast.version>5.6.0</hazelcast.version>
         <kafka.version>4.1.0</kafka.version>
         <jackson.version>2.15.0</jackson.version>
     </properties>
@@ -66,5 +66,33 @@
         </dependency>
 
     </dependencies>
+
+    <!-- Separate jar for just the PipelineHelpers to deploy on members -->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.3.0</version>
+                <executions>
+                    <!-- normal jar is produced automatically -->
+                    <!-- Additional jar containing ONLY PipelineHelpers -->
+                    <execution>
+                        <id>pipeline-helpers-jar</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                        <configuration>
+                            <classifier>pipeline-helpers</classifier>
+                            <includes>
+                                <include>org/nfcu/PipelineHelpers.class</include>
+                            </includes>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>

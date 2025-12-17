@@ -15,7 +15,7 @@ import com.hazelcast.jet.pipeline.Sources;
 public class MapJournalWithProjectionAndPredicate {
 
     static final String MAP_NAME = "demo-map";
-    static final String UCN_NAMESPACE = "pipeline-helpers";
+    static final String UCN_NAMESPACE = "default";
 
     public static void main(String[] args) throws Exception {
 
@@ -53,11 +53,11 @@ public class MapJournalWithProjectionAndPredicate {
 
         JobConfig jc = new JobConfig();
         jc.addPackage("org.nfcu");
-        //jc.addClass(PipelineHelpers.class);
+        //jc.addClass(PipelineHelpers.class); // include or not - makes no difference
         jc.setName("MapJournalWithProjectionAndPredicate");
 
-        // This new method is introduced in 5.6, we're running 5.5
-        //jc.setUserCodeNamespace(UCN_NAMESPACE);
+        // This new method is introduced in 5.6
+        jc.setUserCodeNamespace(UCN_NAMESPACE);
         Job j = hz.getJet().newJob(p, jc);
         System.out.println("Submitted " + j.getId() + " " + j.getName());
 

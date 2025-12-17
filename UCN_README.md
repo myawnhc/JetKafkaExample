@@ -33,3 +33,20 @@ Aside from not working, the error message has the following issues:
 - Reference to User Code Deployment is outdated; should be User Code Namespaces
 - It is not (AFAIK) a requirement to use UCN/UCD, having classes on member classpath should always work
 - (Perhaps it should say 'not enough to add them to the JobConfig', which is accurate)
+
+Error message comes from com.hazelcast.jet.impl.connector.StreamEventJournalP
+    in method init(), around line 175
+    similar issues with method toResultSet(), around line 325
+
+# Things I've tried that work:
+
+Running in embedded mode works (nothing needs to be serialized or distributed - this merely
+confirms that the code in PipelienHelpers does in fact work)
+
+# Things I've tried that didn't work:
+
+- Fixing typo in hazelcast.xml (pipeline_helpers vs. pipeline-helpers) 
+- Updating to 5.6.0, and adding JobConfig.addUserCodeNamespace
+- Changing from 'pipeline-helpers' to 'default' namespace 
+- Packaging PipelineHelpers in its own jar and deplying to bin/user-lib
+  - I did not remove any UCN code when I tried this, but class should be found on member! 
