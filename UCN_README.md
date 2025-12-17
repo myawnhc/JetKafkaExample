@@ -48,5 +48,12 @@ confirms that the code in PipelienHelpers does in fact work)
 - Fixing typo in hazelcast.xml (pipeline_helpers vs. pipeline-helpers) 
 - Updating to 5.6.0, and adding JobConfig.addUserCodeNamespace
 - Changing from 'pipeline-helpers' to 'default' namespace 
-- Packaging PipelineHelpers in its own jar and deplying to bin/user-lib
+- Packaging PipelineHelpers in its own jar and deploying to bin/user-lib
   - I did not remove any UCN code when I tried this, but class should be found on member! 
+
+# What to try next
+
+Will change from using User Code Namespaces to User Code Deployment, as suggested
+by the error message.  I'd assumed the error message was out of date, but it's
+possible that the code path that handles predicate and projection functions has
+not ever been updated from UCD to UCN. 

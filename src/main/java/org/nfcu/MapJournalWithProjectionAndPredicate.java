@@ -2,8 +2,10 @@ package org.nfcu;
 
 import com.hazelcast.client.HazelcastClient;
 import com.hazelcast.client.config.ClientConfig;
-import com.hazelcast.config.UserCodeNamespaceConfig;
+import com.hazelcast.core.EntryEventType;
 import com.hazelcast.core.HazelcastInstance;
+import com.hazelcast.function.FunctionEx;
+import com.hazelcast.function.PredicateEx;
 import com.hazelcast.jet.Job;
 import com.hazelcast.jet.config.JobConfig;
 import com.hazelcast.jet.pipeline.JournalInitialPosition;
@@ -15,26 +17,11 @@ import com.hazelcast.jet.pipeline.Sources;
 public class MapJournalWithProjectionAndPredicate {
 
     static final String MAP_NAME = "demo-map";
-    static final String UCN_NAMESPACE = "default";
 
     public static void main(String[] args) throws Exception {
 
         ClientConfig clientConfig = new ClientConfig();
-
-        // We cannot statically add this to the ClientConfig; we have to dynamically
-        // add it after the client connects.
-        UserCodeNamespaceConfig userCodeNamespaceConfig = new UserCodeNamespaceConfig();
-        userCodeNamespaceConfig.setName(UCN_NAMESPACE);
-        userCodeNamespaceConfig.addClass(PipelineHelpers.class);
-        // Should these need to be added separately?  Get CNFE either with or without them
-        userCodeNamespaceConfig.addClass(PipelineHelpers.AddedAndUpdatedEventsPredicate.class);
-        userCodeNamespaceConfig.addClass(PipelineHelpers.LoggableEventProjection.class);
-
         HazelcastInstance hz = HazelcastClient.newHazelcastClient(clientConfig);
-        hz.getConfig().getNamespacesConfig().addNamespaceConfig(userCodeNamespaceConfig);
-
-        // Tried this just in case the UCN upload is happening in background ...
-        //Thread.sleep(10_000);
 
         IMap<String, String> map = hz.getMap(MAP_NAME);
 
@@ -44,22 +31,22 @@ public class MapJournalWithProjectionAndPredicate {
         p.readFrom(Sources.mapJournal(
                                 MAP_NAME,
                                 JournalInitialPosition.START_FROM_OLDEST,
-                                new PipelineHelpers.LoggableEventProjection(),
-                                new PipelineHelpers.AddedAndUpdatedEventsPredicate()
+                                FunctionEx.identity(),
+                                PredicateEx.alwaysTrue()
                         )
                 )
                 .withIngestionTimestamps()
+                // The FunctionEx.identity() projection causes us to get a full
+                // EventJournalEntryEvent, rather than a simple Map.Entry, so we
+                // can now filter on event type.
+                .filter(e -> e.getType() != EntryEventType.REMOVED)
                 .writeTo(Sinks.logger());
 
         JobConfig jc = new JobConfig();
         jc.addPackage("org.nfcu");
-        //jc.addClass(PipelineHelpers.class); // include or not - makes no difference
         jc.setName("MapJournalWithProjectionAndPredicate");
 
-        // This new method is introduced in 5.6
-        jc.setUserCodeNamespace(UCN_NAMESPACE);
         Job j = hz.getJet().newJob(p, jc);
-        System.out.println("Submitted " + j.getId() + " " + j.getName());
 
         // ---- Mutate the map ----
         map.put("a", "one");
